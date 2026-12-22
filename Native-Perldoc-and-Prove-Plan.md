@@ -1,6 +1,6 @@
-# Native perldoc and prove: proposed next milestone
+# Native perldoc and prove: historical 0.01 proposal
 
-**Design proposal, not implemented in Perl128 0.01.** The two utilities should be standalone C128 programs that can also be invoked by name from inside the Perl128 resident shell. Both remain entirely local and run in native C128 mode.
+**Historical design proposal for 0.01.** The implemented 0.02 behavior is documented in [Native perldoc and prove](Native-Perldoc-and-Prove). The two utilities should be standalone C128 programs that can also be invoked by name from inside the Perl128 resident shell. Both remain entirely local and run in native C128 mode.
 
 ## Executables and invocation
 

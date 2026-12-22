@@ -1,10 +1,10 @@
 # C128 hardware architecture
 
-**Applies to Perl128 0.01.** The intent is to exploit the stock Commodore 128 first, without requiring an expansion, accelerator, CP/M environment, or internet connection. Status in this document describes implemented code; timings and hardware behavior are verified in stock VICE unless explicitly stated otherwise.
+**Applies to Perl128 0.02.** The intent is to exploit the stock Commodore 128 first, without requiring an expansion, accelerator, CP/M environment, or internet connection. Status in this document describes implemented code; timings and hardware behavior are verified in stock VICE unless explicitly stated otherwise.
 
 ## Resource inventory
 
-| C128 resource | Actual use in 0.01 | Not yet used directly |
+| C128 resource | Actual use in 0.02 | Not yet used directly |
 |---|---|---|
 | MOS 8502 | Native interpreter, token scanner, expression evaluation, scope handling, shell, KERNAL I/O | Hand-optimized parser, independent asynchronous work |
 | Zilog Z80 | One batched source-line-index operation per invocation | Parsing, arithmetic, strings, continuous scheduling |
@@ -79,29 +79,33 @@ These are the observed production build addresses from `build/perl.map` and `bui
 
 | Region | Address | Bytes |
 |---|---|---:|
-| cc65 zero-page allocation | `$0002–$001B` | 26 |
-| BASIC SYS stub (PRG loads here) | `$1C01–$1C0C` | 12 |
-| Startup | `$1C0D–$1C5D` | 81 |
-| One-time initialization | `$1C5E–$1C69` | 12 |
-| Native code, libraries, Z80 worker | `$1C6A–$5D24` | 16,571 |
-| Read-only data | `$5D25–$6527` | 2,051 |
-| Initialized data | `$6528–$6595` | 110 |
-| INIT | `$6596–$65AF` | 26 |
-| BSS | `$65B0–$9354` | 11,685 |
-| Unallocated linker headroom before reserved stack | `$9355–$A7FF` | 5,291 |
-| cc65 software stack reservation | `$A800–$BFFF` | 6,144 |
+| cc65 zero-page allocation | $0002–$001B | 26 |
+| Native chainloader reservation | $1300–$15FF | 768 (312-byte controller) |
+| Shared command mailbox | $1600–$16AD | 174 |
+| BASIC SYS stub (PRG load) | $1C01–$1C0C | 12 |
+| Startup / ABI header | $1C0D–$1C70 | 100 |
+| One-time initialization | $1C71–$1C7C | 12 |
+| Native code, libraries, Z80 worker | $1C7D–$60A9 | 17,453 |
+| Read-only data | $60AA–$6A3B | 2,450 |
+| Initialized data | $6A3C–$6AAA | 111 |
+| INIT | $6AAB–$6AC4 | 26 |
+| BSS | $6AC5–$986C | 11,688 |
+| Unallocated linker headroom before reserved stack | $986D–$A7FF | 3,987 |
+| cc65 software stack reservation | $A800–$BFFF | 6,144 |
 
-The PRG file is **18,839 bytes**, including its two-byte load-address header. BSS and software stack reservation are runtime memory, not bytes in the PRG. The regular C128 linker region is constrained by the existing memory configuration and ROM/KERNAL environment; "64 KiB bank 0" is not 64 KiB of freely available heap. The 8502 also uses its hardware stack in page 1 and the C runtime's zero-page allocation; normal screen and KERNAL state remain in use.
+The PRG file is **20,140 bytes**, including its two-byte load-address header. BSS and software stack reservation are runtime memory, not bytes in the PRG. The regular C128 linker region is constrained by the existing memory configuration and ROM/KERNAL environment; "64 KiB bank 0" is not 64 KiB of freely available heap. The 8502 also uses its hardware stack in page 1 and the C runtime's zero-page allocation; normal screen and KERNAL state remain in use.
 
 Large BSS components:
 
 | Item | Size / placement |
 |---|---|
-| ASCII source `source[8192]` | 8,192 bytes, `$66C5–$86C4`; 8,191 usable source bytes + NUL |
-| `line_count`, `source_len` | Two bytes apiece, `$86E2` and `$86E4` |
-| Line index `line_index[511]` | 1,022 bytes at `$8C33–$9030`; 510 populated entries maximum |
+| ASCII source `source[8192]` | 8,192 bytes, `$6BDF–$8BDE`; 8,191 usable source bytes + NUL |
+| `line_count`, `source_len` | Two bytes apiece, `$8BFC` and `$8BFE` |
+| Line index `line_index[511]` | 1,022 bytes at `$914D–$954A`; 510 populated entries maximum |
 | Lexical names and depth | 48 entries × (24-byte name + depth byte) = 1,200 bytes |
 | Other persistent state | Shell buffers, token spelling, evaluation temporaries, native/runtime state |
+
+PERLDOC.PRG is 6,096 bytes (BSS ends at $5524); PROVE.PRG is 20,362 bytes (BSS ends at $99F9, with 3,590 bytes of pre-stack linker headroom). They reuse the same bank-0 application area over time, not concurrently. PROVE links the same evaluator and Z80 bridge; PERLDOC only needs screen, IEC and source-buffer code. See [the chainloader map and ABI](Native-Perldoc-and-Prove).
 
 The map files and linker symbols remain the authority for alternative builds. Neither RAM under ROM nor every byte of screen/VDC memory is assumed free. Scope and expression nesting are capped to limit stack pressure, although all worst-case recursion combinations have not been exhaustively tested.
 
@@ -131,7 +135,7 @@ The same EMD page-number and copy API selects the REU instead of bank 1, using t
 | Record payload at 48 live slots | 6,384 bytes |
 | Remaining capacity outside application workspace | 244 KiB |
 
-**Opt-in is destructive to the scratch workspace and the size probe.** Back up the entire REU first. cc65 2.19's [C128 REU driver INSTALL routine](https://github.com/cc65/cc65/blob/V2.19/libsrc/c128/emd/c128-reu.s) probes bank capacity by writing a test byte at offset zero in selected expansion banks, which can overwrite data beyond Perl128's first 12 KiB (including on larger REUs). In addition, the driver does not explicitly slow the 8502 for DMA, and the 0.01 suite did not combine 80-column fast evaluation with the REU workspace. The C128 reference guide specifies slow speed for DMA operations. Until validated or guarded in a later revision, prefer 40 columns with the REU backend on real hardware. A future bounded C1764-safe driver or guarded transfer wrapper should avoid wider/destructive probing where possible.
+**Opt-in is destructive to the scratch workspace and the size probe.** Back up the entire REU first. cc65 2.19's [C128 REU driver INSTALL routine](https://github.com/cc65/cc65/blob/V2.19/libsrc/c128/emd/c128-reu.s) probes bank capacity by writing a test byte at offset zero in selected expansion banks, which can overwrite data beyond Perl128's first 12 KiB (including on larger REUs). In addition, the driver does not explicitly slow the 8502 for DMA, so 0.02 now keeps REU-backed evaluation slow even when displaying 80 columns. The C128 reference guide specifies slow speed for DMA operations. Real-device DMA timing is still unverified. A future bounded C1764-safe driver or guarded transfer wrapper should avoid wider/destructive probing where possible.
 
 ## Video, keyboard and clock
 

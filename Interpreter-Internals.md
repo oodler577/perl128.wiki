@@ -1,6 +1,6 @@
 # Interpreter internals
 
-Perl128 0.01 is a direct, two-pass **source interpreter**. Its own implementation is compiled from C and assembly into native machine code. The input Perl program remains ASCII bytes in a bounded buffer throughout the invocation.
+Perl128 0.02 is a direct, two-pass **source interpreter**. Its own implementation is compiled from C and assembly into native machine code. The input Perl program remains ASCII bytes in a bounded buffer throughout the invocation.
 
 ## Code organization
 
@@ -66,6 +66,10 @@ The first failure prints a concise message, script name and line number (when th
 ## Why this design
 
 The source-first approach avoids allocating an AST, opcode cache, or VM instruction store in the small address space. A dedicated Z80 indexing task is a real workload with only one handoff per invocation. Extended-memory slots keep values outside the main 8502 workspace while leaving names and evaluation temporaries locally addressable. These choices are measured by correctness tests, not yet by physical timing or exhaustive compatibility benchmarks.
+
+## Native tool dispatch
+
+See [the low-memory chainloader](Native-Perldoc-and-Prove) for the real PRG-to-PRG handoff. Both Perl128 and prove link the same source interpreter; perldoc does not link it. The TAP consumer intercepts ASCII output during evaluation. The lexer skips POD while preserving source offsets.
 
 ---
 [Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/internals.md) · [Wiki home](Home)

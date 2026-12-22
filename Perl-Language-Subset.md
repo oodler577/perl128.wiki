@@ -1,4 +1,4 @@
-# Perl 5 language subset — 0.01
+# Perl 5 language subset — 0.02
 
 ## Compatibility contract
 
@@ -18,7 +18,12 @@ This page documents the implemented grammar and bounded semantic domain, not eve
 | Expressions | Decimal integers, limited strings, arithmetic, comparisons, concatenation, unary and short-circuit operators |
 | File I/O | No Perl-language filehandles yet; IEC source selection is a shell feature |
 | Functions/modules | Only the specifically listed syntax; no user subroutines or general module loader |
+| POD | Column-one documentation directives skipped through =cut or EOF |
 | Encoding | ASCII source, LF/CRLF/CR normalized for disk scripts |
+
+## Embedded POD
+
+Ordinary Perl POD can be embedded in an ASCII source file, including between executable statements. The lexer skips a column-one equals sign followed by an ASCII letter and the text through the next =cut line or EOF. Use standard POD formatting, with blank lines around documentation. Source line numbers continue across POD. The offline [perldoc viewer](Native-Perldoc-and-Prove) renders a bounded subset of POD; it is not an extension of Perl syntax.
 
 ## Scalar types and declarations
 
@@ -189,7 +194,7 @@ For exact command-line syntax see [command line and storage](Command-Line-and-IE
 
 ## Features not implemented
 
-| Area | Not in 0.01 |
+| Area | Not in 0.02 |
 |---|---|
 | Collections | General arrays, hashes, lists, slices, references |
 | Functions | User-defined subroutines, prototypes, signatures, recursion, arbitrary builtins |
@@ -204,7 +209,7 @@ For exact command-line syntax see [command line and storage](Command-Line-and-IE
 
 ## Explicit capacity limits
 
-| Resource | 0.01 limit |
+| Resource | 0.02 limit |
 |---|---:|
 | Raw disk source bytes before newline normalization | 8,191 |
 | Source buffer including terminator | 8,192 |

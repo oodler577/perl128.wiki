@@ -1,5 +1,18 @@
 # Changes
 
+## 0.02 — native Perl tools and chainloader
+
+- Separate PERLDOC.PRG and PROVE.PRG, standalone or actually chainloaded
+  from the interpreter prompt via a native KERNAL controller.
+- Versioned bank-0 mailbox preserves arguments, install and source drives,
+  40/80 mode and tool exit status across fresh program loads.
+- Offline bounded plain POD and function lookup, plus POD-aware source
+  evaluation; native explicit-file TAP harness with strict pass/fail checks.
+- Both interpreter and prove use the same direct source evaluator, bank-1
+  workspace and Z80 source index. REU evaluation stays at 1 MHz.
+- Expanded disk packages, fixtures, documentation, Windows stock VICE
+  guide and production tool-chain integration tests.
+
 ## 0.01 — initial experimental release
 
 - Native C128 direct Perl source interpretation on the 8502, with Z80 line indexing and explicit shared-memory handoff.

@@ -1,4 +1,4 @@
-# Perl128 0.01
+# Perl128 0.02
 
 - [Home](Home)
 - [Getting started](Getting-Started)
@@ -10,9 +10,12 @@
 - [Build and validation](Build-and-Validation)
 - [Limitations and roadmap](Limitations-and-Roadmap)
 - [40/80-column benchmark](40-and-80-Column-Benchmark)
-- [Native perldoc/prove (proposal)](Native-Perldoc-and-Prove-Plan)
+- [Native perldoc, prove and chainloader](Native-Perldoc-and-Prove)
+- [Windows 10 stock VICE setup](Windows-10-Stock-VICE)
+- [Historical native tools proposal](Native-Perldoc-and-Prove-Plan)
+- [Release 0.02 notes](Release-0.02)
 - [Release 0.01 notes](Release-0.01)
 - [License](License)
 - [Changes](Changes)
 
-[Downloads](https://github.com/oodler577/perl128/releases/tag/v0.01) · [Code](https://github.com/oodler577/perl128)
+[Downloads](https://github.com/oodler577/perl128/releases/tag/v0.02) · [Code](https://github.com/oodler577/perl128)

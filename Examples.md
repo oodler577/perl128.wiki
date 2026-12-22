@@ -1,6 +1,6 @@
 # Examples
 
-These examples use the documented 0.01 subset and ordinary Perl 5 syntax. Files must be saved as ASCII SEQ data on a Commodore disk. They illustrate the language domain; the [validation transcripts](Build-and-Validation) identify the exact automated invocations tested.
+These examples use the documented 0.02 subset and ordinary Perl 5 syntax. Files must be saved as ASCII SEQ data on a Commodore disk. They illustrate the language domain; the [validation transcripts](Build-and-Validation) identify the exact automated invocations tested.
 
 ## Hello with an optional argument
 
