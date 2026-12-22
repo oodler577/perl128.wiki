@@ -1,0 +1,163 @@
+# C128 hardware architecture
+
+**Applies to Perl128 0.01.** The intent is to exploit the stock Commodore 128 first, without requiring an expansion, accelerator, CP/M environment, or internet connection. Status in this document describes implemented code; timings and hardware behavior are verified in stock VICE unless explicitly stated otherwise.
+
+## Resource inventory
+
+| C128 resource | Actual use in 0.01 | Not yet used directly |
+|---|---|---|
+| MOS 8502 | Native interpreter, token scanner, expression evaluation, scope handling, shell, KERNAL I/O | Hand-optimized parser, independent asynchronous work |
+| Zilog Z80 | One batched source-line-index operation per invocation | Parsing, arithmetic, strings, continuous scheduling |
+| 8722 MMU | Bank selection during CPU handoff; cc65 extended-memory transfers to/from bank 1 | Custom bank allocator, relocated zero page/stack, expanded bank paging |
+| Bank 0, 64 KiB | Interpreter, C runtime, ASCII source buffer, line index, variable names, parser temporaries | Putting all 64 KiB under interpreter control |
+| Bank 1, 64 KiB | Default lexical-scalar workspace through `c128_ram_emd` | Arrays, hashes, source paging, dynamic allocation of most of bank 1 |
+| VIC-II / screen editor | 40-column prompt and output; default, 1 MHz | Bitmap/graphics, direct color RAM programming |
+| VDC / screen editor | Optional 80-column prompt and output; interpreted work at 2 MHz | VDC RAM as general storage, direct VDC-register rendering |
+| C1764 REU (256 KiB) | Optional DMA-backed scalar workspace, first 48 pages | Remaining REU capacity, larger REU requirements |
+| IEC/KERNAL | Program loading and SEQ source reads, devices 8–11; DOS status reads | Perl-language filehandles, custom fastloader, direct burst implementation |
+| CIA / keyboard / interrupts | Stock KERNAL keyboard, STOP polling and screen/disk services | Custom interrupt handlers or timer scheduling |
+| SID, cartridges, user port | No direct use | Audio, function ROMs, user-port/network extensions |
+
+Both CPUs are genuinely used, but **they share the bus and never run simultaneously**. This is cooperative processor handoff, not multiprocessing in parallel.
+
+## System overview
+
+```mermaid
+flowchart TD
+    A["8502 resident shell"] --> B["KERNAL IEC source read"]
+    A --> C["Inline source"]
+    B --> D["Bank 0 ASCII buffer"]
+    C --> D
+    D --> E["Z80 newline scanner"]
+    E --> F["Bank 0 line index"]
+    F --> G["8502 validation and evaluation"]
+    D --> G
+    G <-->|"MMU transfers"| H["Bank 1 scalar slots"]
+    G <-->|"Optional REU DMA instead"| I["C1764 scalar slots"]
+    G --> J["KERNAL screen editor"]
+    J --> K["VIC 40 / VDC 80"]
+```
+
+`src/main.c` owns the resident command shell and I/O, `src/interp.c` the parser and evaluator, and `src/hardware.s` the native assembly bridge. The compiler produces 8502 machine instructions and links the Z80 worker's opcode bytes with resolved 16-bit operand addresses. The *Perl source* is not compiled.
+
+## Processor handoff in detail
+
+The native C128 startup sequence initially activates its Z80 and hands off to the 8502. Perl128 relies on this normal native-mode firmware arrangement. It does not start from an arbitrary suspended Z80 program or CP/M session.
+
+`index_source()` runs before validation, including `-c`. The 8502 wrapper performs the following steps:
+
+1. Saves the processor status (`PHP`) and disables maskable IRQs (`SEI`).
+2. Saves the configuration register at `$FF00`, then selects `$3E` (bank 0 RAM with I/O accessible).
+3. Saves `$D030` (clock register), clears its fast-mode bit, and saves the MMU mode register `$D505`. The handoff operates with the 8502 at 1 MHz.
+4. Saves the three RAM bytes at `$FFEE–$FFF0`, and patches that location with a Z80 `JP worker` instruction (opcode `$C3` plus relocated address).
+5. Clears bit 0 of `$D505`, transferring execution to the parked Z80; the 8502 waits at its continuation.
+6. The Z80 selects `$3F` (bank 0 all RAM), uses `HL` for the source pointer, `BC` for the byte count, `DE` for the line count (initially 1), and `IY` for the line-index write pointer.
+7. The worker scans every byte. On LF, it increments the line count and stores the 16-bit address immediately following the LF for the first 510 boundaries. It writes the full line count to shared bank 0 and jumps to `$FFE0`, the native firmware handoff back to 8502.
+8. The 8502 restores the three trampoline bytes, saved processor-selection mode, speed, memory configuration, and status, then returns to the C evaluator.
+
+```mermaid
+sequenceDiagram
+    participant M as 8502
+    participant R as Bank 0 RAM
+    participant Z as Z80
+    M->>R: Save and patch JP
+    M->>Z: Select Z80
+    Z->>R: Scan source
+    Z->>R: Write count and offsets
+    Z->>M: Firmware handoff
+    M->>R: Restore JP and MMU
+    M->>M: Validate and evaluate
+```
+
+The shared region is both the work input and result mailbox; no second copy of the script is transferred. The index is diagnostic metadata: the 8502 uses binary search in the indexed range and a linear scan from line 511 beyond it. No source tokens or executable instructions are persisted in the index. Repeated invocations exercise this transfer repeatedly.
+
+**Safety and performance:** the IRQ mask does not make NMIs safe. Start from a freshly reset native C128 and avoid RESTORE/external NMIs during the handoff. The 8502 clock is restored afterward, and high-level code restores 1 MHz at the prompt. The Z80 indexer's correctness is exercised in the emulator; no speedup over an optimized 8502 scan is claimed. Real-machine handoff timing and extensions with unusual memory configurations are untested.
+
+## Bank 0 memory budget
+
+These are the observed production build addresses from `build/perl.map` and `build/perl.lbl` for the Ubuntu 24.04 package cc65 2.19-1. They are linked addresses, not fixed ABI promises. All ranges below are inclusive.
+
+| Region | Address | Bytes |
+|---|---|---:|
+| cc65 zero-page allocation | `$0002–$001B` | 26 |
+| BASIC SYS stub (PRG loads here) | `$1C01–$1C0C` | 12 |
+| Startup | `$1C0D–$1C5D` | 81 |
+| One-time initialization | `$1C5E–$1C69` | 12 |
+| Native code, libraries, Z80 worker | `$1C6A–$5D24` | 16,571 |
+| Read-only data | `$5D25–$6527` | 2,051 |
+| Initialized data | `$6528–$6595` | 110 |
+| INIT | `$6596–$65AF` | 26 |
+| BSS | `$65B0–$9354` | 11,685 |
+| Unallocated linker headroom before reserved stack | `$9355–$A7FF` | 5,291 |
+| cc65 software stack reservation | `$A800–$BFFF` | 6,144 |
+
+The PRG file is **18,839 bytes**, including its two-byte load-address header. BSS and software stack reservation are runtime memory, not bytes in the PRG. The regular C128 linker region is constrained by the existing memory configuration and ROM/KERNAL environment; "64 KiB bank 0" is not 64 KiB of freely available heap. The 8502 also uses its hardware stack in page 1 and the C runtime's zero-page allocation; normal screen and KERNAL state remain in use.
+
+Large BSS components:
+
+| Item | Size / placement |
+|---|---|
+| ASCII source `source[8192]` | 8,192 bytes, `$66C5–$86C4`; 8,191 usable source bytes + NUL |
+| `line_count`, `source_len` | Two bytes apiece, `$86E2` and `$86E4` |
+| Line index `line_index[511]` | 1,022 bytes at `$8C33–$9030`; 510 populated entries maximum |
+| Lexical names and depth | 48 entries × (24-byte name + depth byte) = 1,200 bytes |
+| Other persistent state | Shell buffers, token spelling, evaluation temporaries, native/runtime state |
+
+The map files and linker symbols remain the authority for alternative builds. Neither RAM under ROM nor every byte of screen/VDC memory is assumed free. Scope and expression nesting are capped to limit stack pressure, although all worst-case recursion combinations have not been exhaustively tested.
+
+## Bank 1: actual storage, not a capacity claim
+
+The evaluator deliberately keeps metadata in bank 0 and values in extended memory. The `Var` record consists of a 24-byte name (23 characters plus terminator) and a scope depth. Each live scalar owns one 256-byte logical EMD page, indexed 0 through 47.
+
+A `Value` has an 8-bit type (undefined, number or string), a signed `long` numeric field (32 bits on cc65), and a 128-byte string buffer. In this toolchain the packed record is 133 bytes. The numerical *language range* is smaller: -32,767 through 32,767. Up to 6,384 bytes of actual records occupy 12,288 bytes of logical page space.
+
+- `memory bank1` installs cc65's `c128_ram_emd`. It makes C128 bank-1 storage accessible through the library's mapping/copy routines, without the C interpreter needing to run from bank 1.
+- `get_value()` and `set_value()` configure `struct em_copy` with page number, offset 0, a pointer to a bank-0 value, and `sizeof(Value)`. Transfers use `em_copyfrom()` and `em_copyto()`.
+- Declarations allocate the next slot initialized to undef; lookup searches live metadata backward; leaving a scope releases its slots for reuse. There is no general heap, garbage collector, variable-sized record, or persistence across invocations.
+- Validation may initialize scratch records even when no Perl program statements execute. Old BASIC variables and other data in this workspace are not preserved.
+
+The cc65 driver determines the physical mapping of its logical pages; the application does not assume that page 0 starts at physical bank-1 address `$0000`. No other bank-1 capacity is claimed to be allocated. The main advantage is avoiding a 6 KiB table of persistent value records in already constrained bank 0.
+
+## C1764 optional REU
+
+The stock machine starts on the bank-1 driver. `memory reu` uninstalls the active driver and requests `c128_reu_emd`. The driver performs hardware detection; the interpreter requires at least 48 pages and otherwise attempts to fall back to bank 1.
+
+The same EMD page-number and copy API selects the REU instead of bank 1, using the driver's DMA transfers. Both storage modes support the same 48 lexical variables. The REU option is not a separate Perl language mode; it does not enable larger scripts or additional scalars yet. It does not depend on a REU Grande or any capacity beyond C1764 limits.
+
+| REU measure | Value |
+|---|---:|
+| C1764 capacity | 256 KiB (1,024 pages) |
+| Application workspace | 48 × 256 = 12,288 bytes (12 KiB) |
+| Record payload at 48 live slots | 6,384 bytes |
+| Remaining capacity outside application workspace | 244 KiB |
+
+**Opt-in is destructive to the scratch workspace.** Back up any valuable REU data first. The library's detection may access registers/probe capacity independently of the application page allocations. No assertion is made about preserving the initial REU contents or the detection behavior of third-party REUs.
+
+## Video, keyboard and clock
+
+The startup path explicitly selects 40 columns and calls `slow()`. `screen 80` invokes the stock screen editor's VDC mode through cc65 `videomode()`; `screen 40` restores VIC mode. Neither option allocates VDC VRAM as extended memory. Both use KERNAL CHROUT for output and GETIN for keyboard input.
+
+| Phase | 40 columns | 80 columns |
+|---|---|---|
+| Resident prompt and IEC source read | 1 MHz | 1 MHz |
+| Validation/evaluation on 8502 | 1 MHz | `fast()` requests 2 MHz |
+| CPU handoff | 1 MHz | Wrapper forces 1 MHz and restores previous speed |
+| After execution | 1 MHz | 1 MHz |
+
+At the prompt, PETSCII letters are converted into ASCII command bytes. Output converts ASCII letters/newlines back to PETSCII, with the lower/uppercase character set selected via CHROUT 14. Some ASCII punctuation has a different PETSCII glyph. There is no graphical terminal or software Unicode renderer. RUN/STOP polling uses KERNAL `$FFE1` during statement and loop execution; physical interruption remains unverified.
+
+## IEC storage
+
+The system uses native KERNAL library operations `cbm_open`, `cbm_read`, `cbm_close` and `cbm_k_readst`. It reads source before entering fast mode. Logical file 2 / secondary address 2 is used for the source channel, with a SEQ/read qualifier; logical file 15 / secondary address 15 checks Commodore DOS's two-digit status. Read happens in chunks of up to 256 bytes, normalizing CR/CRLF to LF and checking the ASCII byte range.
+
+VICE tests use a 1571 (D71) and 1581 (D81) with true-drive emulation. The code is device-number configurable. KERNAL chooses its own disk communication mechanisms; Perl128 implements no custom serial burst routine, drive firmware, or Meatloaf-specific protocol. See [command line and storage](Command-Line-and-IEC-Storage) for actual filenames, source format and hardware setup.
+
+## Technical references
+
+- [Source: native CPU bridge](https://github.com/oodler577/perl128/blob/v0.01/src/hardware.s), [evaluator and memory transfers](https://github.com/oodler577/perl128/blob/v0.01/src/interp.c), [shell and KERNAL calls](https://github.com/oodler577/perl128/blob/v0.01/src/main.c).
+- Raffaele Intorcia, [Z80/8502 switchover](https://intoinside.github.io/2023/07/07/running-z80/).
+- [cc65 C128 platform documentation](https://cc65.github.io/doc/c128.html) and [extended memory API](https://cc65.github.io/doc/funcref.html).
+- [Build and test evidence](Build-and-Validation); [limits and roadmap](Limitations-and-Roadmap).
+
+---
+[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/hardware.md) · [Wiki home](Home)
