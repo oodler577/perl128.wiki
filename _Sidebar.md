@@ -9,6 +9,8 @@
 - [Examples](Examples)
 - [Build and validation](Build-and-Validation)
 - [Limitations and roadmap](Limitations-and-Roadmap)
+- [40/80-column benchmark](40-and-80-Column-Benchmark)
+- [Native perldoc/prove (proposal)](Native-Perldoc-and-Prove-Plan)
 - [Release 0.01 notes](Release-0.01)
 - [License](License)
 - [Changes](Changes)

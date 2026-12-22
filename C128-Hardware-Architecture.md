@@ -131,7 +131,7 @@ The same EMD page-number and copy API selects the REU instead of bank 1, using t
 | Record payload at 48 live slots | 6,384 bytes |
 | Remaining capacity outside application workspace | 244 KiB |
 
-**Opt-in is destructive to the scratch workspace.** Back up any valuable REU data first. The library's detection may access registers/probe capacity independently of the application page allocations. No assertion is made about preserving the initial REU contents or the detection behavior of third-party REUs.
+**Opt-in is destructive to the scratch workspace and the size probe.** Back up the entire REU first. cc65 2.19's [C128 REU driver INSTALL routine](https://github.com/cc65/cc65/blob/V2.19/libsrc/c128/emd/c128-reu.s) probes bank capacity by writing a test byte at offset zero in selected expansion banks, which can overwrite data beyond Perl128's first 12 KiB (including on larger REUs). In addition, the driver does not explicitly slow the 8502 for DMA, and the 0.01 suite did not combine 80-column fast evaluation with the REU workspace. The C128 reference guide specifies slow speed for DMA operations. Until validated or guarded in a later revision, prefer 40 columns with the REU backend on real hardware. A future bounded C1764-safe driver or guarded transfer wrapper should avoid wider/destructive probing where possible.
 
 ## Video, keyboard and clock
 
@@ -144,6 +144,8 @@ The startup path explicitly selects 40 columns and calls `slow()`. `screen 80` i
 | CPU handoff | 1 MHz | Wrapper forces 1 MHz and restores previous speed |
 | After execution | 1 MHz | 1 MHz |
 
+**Measured 80-column advantage:** a follow-up benchmark of the release evaluator with bank-1 values and 800 source-loop iterations took an average of 4,211 KERNAL jiffy ticks in VIC/40 mode and 2,019 in VDC/80 mode: about 2.086× faster in stock VICE. This is evidence for the clock-mode change on one CPU-bound workload, not a general or physical-hardware speed claim; I/O and refresh still constrain throughput. See [the reproducible clock benchmark](40-and-80-Column-Benchmark). The 2 MHz mode changes the number of CPU cycles available per elapsed time, not the interpreter's memory bounds or supported language.
+
 At the prompt, PETSCII letters are converted into ASCII command bytes. Output converts ASCII letters/newlines back to PETSCII, with the lower/uppercase character set selected via CHROUT 14. Some ASCII punctuation has a different PETSCII glyph. There is no graphical terminal or software Unicode renderer. RUN/STOP polling uses KERNAL `$FFE1` during statement and loop execution; physical interruption remains unverified.
 
 ## IEC storage
@@ -154,10 +156,10 @@ VICE tests use a 1571 (D71) and 1581 (D81) with true-drive emulation. The code i
 
 ## Technical references
 
-- [Source: native CPU bridge](https://github.com/oodler577/perl128/blob/v0.01/src/hardware.s), [evaluator and memory transfers](https://github.com/oodler577/perl128/blob/v0.01/src/interp.c), [shell and KERNAL calls](https://github.com/oodler577/perl128/blob/v0.01/src/main.c).
+- [Source: native CPU bridge](https://github.com/oodler577/perl128/blob/main/src/hardware.s), [evaluator and memory transfers](https://github.com/oodler577/perl128/blob/main/src/interp.c), [shell and KERNAL calls](https://github.com/oodler577/perl128/blob/main/src/main.c).
 - Raffaele Intorcia, [Z80/8502 switchover](https://intoinside.github.io/2023/07/07/running-z80/).
 - [cc65 C128 platform documentation](https://cc65.github.io/doc/c128.html) and [extended memory API](https://cc65.github.io/doc/funcref.html).
 - [Build and test evidence](Build-and-Validation); [limits and roadmap](Limitations-and-Roadmap).
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/hardware.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/hardware.md) · [Wiki home](Home)

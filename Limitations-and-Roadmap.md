@@ -14,10 +14,14 @@ The [language reference](Perl-Language-Subset) is the target domain. The [test m
 - Unsupported constructs are generally rejected before execution, including unsupported statements in unreachable branches. Value-dependent errors may emerge only during evaluation, after output. `-c` does not reproduce Perl's constant folding, compile-time evaluation or all semantic diagnostics.
 - General numeric string coercion is not supported. In particular, undef/string increment, nonnumeric unary minus, non-integral division, and numeric overflow are outside the documented equivalent domain. Unsupported numeric conversion during `exit` can overwrite an error status with a converted value in the current snapshot; invalid shell arguments can also report status zero. These are implementation gaps, not additional language features.
 - The source filename parser has a 30-byte limit, while real drives have their own shorter filename limits; the native DOS status channel must work. File devices other than those tested and Meatloaf may handle SEQ qualifiers or status differently.
-- Bank 1 and opt-in REU workspace are scratch storage. Prior data is not preserved. The REU does not yet expand scalar count or source size.
+- Bank 1 and opt-in REU workspace are scratch storage. Prior data is not preserved; the cc65 size probe writes beyond the allocated REU pages. Prefer 40 columns with REU-backed evaluation on physical hardware until DMA clock safety is validated. The REU does not yet expand scalar count or source size.
 - CPU handoff assumes the native reset's parked Z80. Physical CPU transition, NMIs, timing, keyboard behavior and machine/ROM variants are unverified.
-- No speed/performance advantage from the Z80, banked values, REU DMA or 2 MHz operation is asserted until measured. Parsing loops from source trades memory for repeated scan costs.
+- No speed/performance advantage from Z80 indexing, banked values or REU DMA is asserted until measured. The isolated [40/80 benchmark](40-and-80-Column-Benchmark) provides a first emulator measurement of fast-mode evaluation, not a universal performance ratio. Parsing loops from source trades memory for repeated scan costs.
 - The test suite checks a finite set of programs, only in stock VICE. Combined nesting/stack pressure, edge-case shell quoting and pathological data require further tests.
+
+## Proposed native utilities
+
+See [native perldoc and prove](Native-Perldoc-and-Prove-Plan) for the proposed standalone PRGs and command dispatch architecture. Not included in 0.01.
 
 ## Priority sequence
 
@@ -34,4 +38,4 @@ The [language reference](Perl-Language-Subset) is the target domain. The [test m
 These items are proposals, not delivered features or commitments. The primary target remains the C128, with no Prog8 dependency, no remote executor, and source interpretation. More ambitious features should preserve those constraints and be introduced with explicit grammar and tests.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/roadmap.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/roadmap.md) · [Wiki home](Home)

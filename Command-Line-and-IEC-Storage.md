@@ -66,7 +66,7 @@ The command line is at most 160 ASCII characters and 15 words total, including `
 | `screen 80` | Native VDC 80-column display; evaluator requests 2 MHz |
 | `device 8` through `device 11` | Choose default IEC device for subsequent filenames |
 | `memory bank1` | Default stock C128 bank-1 scalar workspace |
-| `memory reu` | Request REU workspace, overwriting first 12 KiB; fallback if unavailable |
+| `memory reu` | Request REU workspace; first 12 KiB plus destructive driver size probe; fallback if unavailable |
 | `status` | Print previous command's result byte |
 | `quit` | Leave the interpreter and uninstall extended-memory driver |
 
@@ -113,7 +113,9 @@ Do not treat a colon as a Commodore DOS partition/drive prefix; Perl128 interpre
 
 The source parser and token comparisons work in ASCII; the C compiler's char-map pragmas ensure the program's parser literals are also ASCII. The KERNAL keyboard and display stay PETSCII. ASCII lowercase letters are sent as PETSCII `$41–$5A`, uppercase as `$C1–$DA`; newline becomes RETURN (`$0D`). Input translates these alphabet ranges in the reverse direction. The VIC/VDC character set is selected with PETSCII code 14 at mode change.
 
-That conversion applies to the prompt and filenames, **not disk source bytes**. Ensure the character case of the filename matches the file as displayed by the C128 disk directory. On a Commodore screen the backslash code may appear as a pound sign; other punctuation may have graphical glyphs. Use an ASCII-output editor or prepare the SEQ file on a host. A p8vi/p8vim-based C128 editor, if separately available and configured for true ASCII saving, is an optional authoring choice, not a runtime dependency.
+That conversion applies to the prompt and filenames, **not disk source bytes**. Ensure the character case of the filename matches the file as displayed by the C128 disk directory. On a Commodore screen the backslash code may appear as a pound sign; other punctuation may have graphical glyphs. Use an ASCII-output editor or prepare the SEQ file on a host. The [p8vi editor](https://github.com/p8ug/p8vi) is a particularly useful native authoring option. The project's [C128 quickstart](https://github.com/p8ug/p8vi/blob/main/docs/QUICKSTART.md) documents `p8vi-c128.prg` and `p8vi-c128x.prg` on both 40- and 80-column displays, with the 40/80 DISPLAY key switching them while running. The C128x build keeps its text in bank 1 and accepts the optional `oscii.fnt` font, which gives the missing ASCII punctuation (including braces) recognizable glyphs. Its larger editor buffer does not change the interpreter's 8,191-byte script limit.
+
+To create a new ASCII Perl file in p8vi: `:e demo.pl`, enter the source, `:set ascii`, `:set lf`, then `:wq`. Check that the resulting file is ASCII SEQ data. Quit/save p8vi before loading Perl128: both can use bank 1 as scratch, so do not rely on preserving an editor's unsaved buffer across an interpreter launch. p8vi is a separate Prog8-based application, not a Perl128 runtime or build dependency. See the p8vi documentation for character entry and file-device commands. End-to-end editor-to-interpreter interoperability has not yet been run on physical hardware.
 
 ## Physical setup example
 
@@ -129,4 +131,4 @@ Configure distinct hardware device IDs. The tests use the 1571 at 8 and 1581 at 
 See [getting started](Getting-Started) and [hardware architecture](C128-Hardware-Architecture).
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/cli.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/cli.md) · [Wiki home](Home)

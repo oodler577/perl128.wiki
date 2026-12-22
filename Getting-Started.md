@@ -57,6 +57,10 @@ print "Hello, $name!\n";
 
 `perl hello.pl Brett` prints `Hello, Brett!`. `perl 9:hello.pl Brett` requests device 9 for this invocation. `perl -e 'print "Hello!\n";'` does not need a disk script.
 
+## Native source editing with p8vi
+
+Use [p8vi](https://github.com/p8ug/p8vi) (see [downloads](https://github.com/p8ug/p8vi/releases) and [upstream quickstart](https://github.com/p8ug/p8vi/blob/main/docs/QUICKSTART.md)). Its native C128 and C128x builds follow the 40/80 DISPLAY key and support either screen. The C128x build uses bank-1 text storage and can use `oscii.fnt` for recognizable ASCII punctuation. Save Perl program files as ASCII using `:set ascii` and `:set lf`, then `:wq`. Quit and save the editor before launching Perl128; its bank-1 workspace is not an editor-preservation mechanism. This independent editor is optional and does not introduce a Prog8 dependency into Perl128.
+
 ## Emulated setup
 
 A user with legally supplied compatible C128 and drive ROMs can boot the release disk image using stock VICE:
@@ -70,7 +74,7 @@ For the D81 image, select drive type 1581 and substitute `perl128.d81` in the tw
 
 ## Optional C1764
 
-At the prompt, `memory reu` opts into the REU extended-memory driver. It does **not** expand the 8,191-byte source or 48-scalar language limits yet. It changes where the scalar records are stored. It can overwrite the first 12 KiB; save any valuable REU contents. `memory bank1` returns to stock bank-1 storage. With no REU detected, the interpreter tries to fall back to bank 1.
+At the prompt, `memory reu` opts into the REU extended-memory driver. It does **not** expand the 8,191-byte source or 48-scalar language limits yet. It changes where the scalar records are stored. It overwrites the first 12 KiB and the cc65 driver's capacity probe can write elsewhere in REU memory; back up the entire REU. Until physical DMA timing is validated, prefer the 40-column mode with the REU backend. `memory bank1` returns to stock bank-1 storage. With no REU detected, the interpreter tries to fall back to bank 1.
 
 ## Troubleshooting
 
@@ -88,4 +92,4 @@ At the prompt, `memory reu` opts into the REU extended-memory driver. It does **
 The intended physical configuration is Meatloaf at 8, 1571/1581 on unique other IDs. These exact physical devices remain to be tested; see [command-line and storage](Command-Line-and-IEC-Storage).
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/getting-started.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/getting-started.md) · [Wiki home](Home)

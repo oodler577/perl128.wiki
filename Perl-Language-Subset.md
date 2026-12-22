@@ -223,4 +223,4 @@ For exact command-line syntax see [command line and storage](Command-Line-and-IE
 Reusing a slot after scope exit does not consume an additional live slot. The REU option changes where the 48 slots live, not these limits. A value may fail at runtime even after syntax-only validation succeeds. Other edge cases may expose parser or status-handling bugs; see [limitations](Limitations-and-Roadmap).
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/subset.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/subset.md) · [Wiki home](Home)

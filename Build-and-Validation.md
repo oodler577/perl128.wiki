@@ -21,7 +21,7 @@ sha256sum -c release/0.01.sha256
 | `build/perl128.d71` | 349,696 |
 | `build/perl128.d81` | 819,200 |
 
-[Expected exact hashes](https://github.com/oodler577/perl128/blob/v0.01/release/0.01.sha256) are generated from the tested snapshot and verified by a clean recompile and repeat disk build. Different toolchain/library versions or linker layouts can change the hash. The package ZIP is a convenience distribution; GitHub provides source archives for the tagged commit.
+[Expected exact hashes](https://github.com/oodler577/perl128/blob/main/release/0.01.sha256) are generated from the tested snapshot and verified by a clean recompile and repeat disk build. Different toolchain/library versions or linker layouts can change the hash. The package ZIP is a convenience distribution; GitHub provides source archives for the tagged commit.
 
 ## Run stock VICE integration tests
 
@@ -54,7 +54,7 @@ Release preparation, version 0.01:
 
 Host Perl reference: v5.38.2. A comparison counts a specific supported command, comparing output + status. 17 comparisons per configuration = 34 observations of the same 17 case shapes across two configurations. The remaining seven commands per run check native-specific failures or shell memory/display controls. These numbers are not a count of distinct Perl features or a language-wide compliance figure.
 
-[Native transcript without REU](https://github.com/oodler577/perl128/blob/v0.01/docs/evidence/0.01-no-reu.txt) · [Native transcript with REU](https://github.com/oodler577/perl128/blob/v0.01/docs/evidence/0.01-256k-reu.txt) · [Production screen smoke-test evidence](https://github.com/oodler577/perl128/blob/v0.01/docs/evidence/0.01-shell.txt).
+[Native transcript without REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.01-no-reu.txt) · [Native transcript with REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.01-256k-reu.txt) · [Production screen smoke-test evidence](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.01-shell.txt).
 
 ### What the suite checks
 
@@ -74,4 +74,4 @@ For a physical test use a reset native machine, with no valuable data in bank 1 
 See the [known limits and plans](Limitations-and-Roadmap). In particular no benchmark has yet established the speed gains of dual CPU handoffs or extended-memory transfers.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/validation.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/validation.md) · [Wiki home](Home)

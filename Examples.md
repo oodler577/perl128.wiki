@@ -122,4 +122,4 @@ perl128> status
 Do not use a novel Perl128-only keyword for hardware: `screen 80`, `device 9` and `memory reu` are resident-shell commands outside Perl source. Every example above also uses ordinary upstream Perl syntax.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/examples.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/examples.md) · [Wiki home](Home)

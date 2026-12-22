@@ -13,4 +13,4 @@
 - Original implementation distributed under Perl's dual Artistic/GPL licensing terms.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/CHANGELOG.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/CHANGELOG.md) · [Wiki home](Home)

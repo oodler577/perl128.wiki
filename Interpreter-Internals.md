@@ -6,12 +6,12 @@ Perl128 0.01 is a direct, two-pass **source interpreter**. Its own implementatio
 
 | File | Role |
 |---|---|
-| [src/main.c](https://github.com/oodler577/perl128/blob/v0.01/src/main.c) | Startup, resident prompt, command tokenizer, argv, IEC source loader, screen and memory selection, test driver |
-| [src/interp.c](https://github.com/oodler577/perl128/blob/v0.01/src/interp.c) | Lexer, precedence parser, scalar operations, scopes, statement evaluation, validation |
-| [src/interp.h](https://github.com/oodler577/perl128/blob/v0.01/src/interp.h) | Limits and shared state interface |
-| [src/hardware.s](https://github.com/oodler577/perl128/blob/v0.01/src/hardware.s) | 8502 wrapper and native Z80 worker; KERNAL STOP polling |
-| [src/ascii.h](https://github.com/oodler577/perl128/blob/v0.01/src/ascii.h) | Identity character map for source/lexer literals; explicit PETSCII boundary conversion in main |
-| [Makefile](https://github.com/oodler577/perl128/blob/v0.01/Makefile) | Native C128 build and tests |
+| [src/main.c](https://github.com/oodler577/perl128/blob/main/src/main.c) | Startup, resident prompt, command tokenizer, argv, IEC source loader, screen and memory selection, test driver |
+| [src/interp.c](https://github.com/oodler577/perl128/blob/main/src/interp.c) | Lexer, precedence parser, scalar operations, scopes, statement evaluation, validation |
+| [src/interp.h](https://github.com/oodler577/perl128/blob/main/src/interp.h) | Limits and shared state interface |
+| [src/hardware.s](https://github.com/oodler577/perl128/blob/main/src/hardware.s) | 8502 wrapper and native Z80 worker; KERNAL STOP polling |
+| [src/ascii.h](https://github.com/oodler577/perl128/blob/main/src/ascii.h) | Identity character map for source/lexer literals; explicit PETSCII boundary conversion in main |
+| [Makefile](https://github.com/oodler577/perl128/blob/main/Makefile) | Native C128 build and tests |
 
 ## One invocation
 
@@ -68,4 +68,4 @@ The first failure prints a concise message, script name and line number (when th
 The source-first approach avoids allocating an AST, opcode cache, or VM instruction store in the small address space. A dedicated Z80 indexing task is a real workload with only one handoff per invocation. Extended-memory slots keep values outside the main 8502 workspace while leaving names and evaluation temporaries locally addressable. These choices are measured by correctness tests, not yet by physical timing or exhaustive compatibility benchmarks.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/internals.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/internals.md) · [Wiki home](Home)

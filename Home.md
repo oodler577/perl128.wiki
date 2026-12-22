@@ -16,6 +16,8 @@ The 8502 evaluates source, the Z80 builds a line index, the MMU provides bank-1 
 - [Examples](Examples)
 - [Build and validation](Build-and-Validation)
 - [Limitations and roadmap](Limitations-and-Roadmap)
+- [40/80-column benchmark](40-and-80-Column-Benchmark)
+- [Native perldoc/prove (proposal)](Native-Perldoc-and-Prove-Plan)
 - [Release 0.01 notes](Release-0.01)
 - [License](License)
 - [Changes](Changes)
@@ -35,6 +37,6 @@ At the Perl128 prompt enter `perl demo.pl Brett`. The release demo prints "Hello
 
 Stock x128 3.7.1: 24 commands passed on a stock machine and 24 with a 256 KiB REU, including 17 upstream Perl comparisons in each configuration. Actual production screen RAM was checked in both column modes. Physical C128 hardware and Meatloaf remain unverified. The supported language is narrowly bounded and no speed advantage from the dual-CPU strategy is claimed before benchmarking.
 
-The canonical docs are versioned with the code. This wiki mirrors the tagged documentation, and is intended to explain what is actually implemented, rather than imply full Perl compatibility.
+The release docs are versioned with the code. This living wiki includes follow-up measurements and explicitly labeled proposals, and is intended to explain what is actually implemented, rather than imply full Perl compatibility.
 
 Perl128 is available under the same terms as Perl itself: Artistic 1.0 or GPL version 1 or later.

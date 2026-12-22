@@ -37,4 +37,4 @@ Read the [GitHub wiki](https://github.com/oodler577/perl128/wiki) and [versioned
 Licensed under the same terms as Perl itself (Artistic 1.0 for Perl or GPL version 1 or later). cc65 runtime notices are included.
 
 ---
-[Versioned source for this page](https://github.com/oodler577/perl128/blob/v0.01/docs/release-0.01.md) · [Wiki home](Home)
+[Repository source for this page](https://github.com/oodler577/perl128/blob/main/docs/release-0.01.md) · [Wiki home](Home)
