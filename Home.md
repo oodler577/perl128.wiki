@@ -1,10 +1,10 @@
 # Perl128
 
-**Version 0.02** adds native perldoc and prove, with an actual KERNAL chainloader, to the experimental release of a native, direct Perl 5 subset interpreter for the stock Commodore 128.
+**Version 0.03** names the native utilities `PERLDOC128.PRG` and `PROVE128.PRG` and updates the actual KERNAL chainloader accordingly. Perl128 remains a native, direct Perl 5 subset interpreter for the stock Commodore 128. Use all three matching 0.03 PRGs; the in-shell commands remain `perldoc` and `prove`.
 
 The 8502 evaluates source, the Z80 builds a line index, the MMU provides bank-1 scalar storage, and an optional C1764-compatible REU can back that workspace. VIC 40-column output is the default; VDC 80-column display supports 2 MHz evaluation. Source files use native KERNAL IEC access.
 
-[Download Perl128 0.02](https://github.com/oodler577/perl128/releases/tag/v0.02) · [Source repository](https://github.com/oodler577/perl128) · [Versioned docs](https://github.com/oodler577/perl128/tree/v0.02/docs)
+[Download Perl128 0.03](https://github.com/oodler577/perl128/releases/tag/v0.03) · [Source repository](https://github.com/oodler577/perl128) · [Versioned docs](https://github.com/oodler577/perl128/tree/v0.03/docs)
 
 ## User and developer guide
 
@@ -20,6 +20,7 @@ The 8502 evaluates source, the Z80 builds a line index, the MMU provides bank-1 
 - [Native perldoc, prove and chainloader](Native-Perldoc-and-Prove)
 - [Windows 10 stock VICE setup](Windows-10-Stock-VICE)
 - [Historical native tools proposal](Native-Perldoc-and-Prove-Plan)
+- [Release 0.03 notes](Release-0.03)
 - [Release 0.02 notes](Release-0.02)
 - [Release 0.01 notes](Release-0.01)
 - [License](License)
@@ -38,7 +39,7 @@ At the Perl128 prompt enter `perl demo.pl Brett`, `perldoc -f print`, or `prove 
 
 ## Validation
 
-Stock x128 3.7.1: 24 commands passed on a stock machine and 24 with a 256 KiB REU, including 17 upstream Perl comparisons in each configuration. Actual production screen RAM was checked in both column modes. Production native utilities were separately exercised in both display modes, with actual disk loading, TAP/POD responses, status propagation, 1571/1581 and error recovery. Physical C128 hardware and Meatloaf remain unverified. The supported language is narrowly bounded and no speed advantage from the dual-CPU strategy is claimed before benchmarking.
+Stock x128 3.7.1: 24 commands passed on a stock machine and 24 with a 256 KiB REU, including 17 upstream Perl comparisons in each configuration. Actual production screen RAM was checked in both column modes. The canonical names and updated startup ABI were checked in both disk images and legacy/wrong-version recovery was tested. Production native utilities were separately exercised in both display modes, with actual disk loading, TAP/POD responses, status propagation, 1571/1581 and error recovery. Physical C128 hardware and Meatloaf remain unverified. The supported language is narrowly bounded and no speed advantage from the dual-CPU strategy is claimed before benchmarking.
 
 The release docs are versioned with the code. This living wiki includes follow-up measurements and explicitly labeled proposals, and is intended to explain what is actually implemented, rather than imply full Perl compatibility.
 

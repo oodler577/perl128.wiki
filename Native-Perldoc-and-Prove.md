@@ -1,4 +1,4 @@
-# Native perldoc, prove and chainloader (0.02)
+# Native perldoc, prove and chainloader (0.03)
 
 All three executables are native C128 programs. No network, Meatloaf,
 Prog8, host Perl runtime, or bytecode is required. The installed PRGs
@@ -7,8 +7,8 @@ and the bundled POD/SEQ files should stay together on one IEC disk.
 | Executable | Shell command | Purpose |
 |---|---|---|
 | PERL128.PRG | perl | Direct source interpreter and launcher |
-| PERLDOC.PRG | perldoc | Local POD viewer, no interpreter linked |
-| PROVE.PRG | prove | TAP harness linked with the same interpreter |
+| PERLDOC128.PRG | perldoc | Local POD viewer, no interpreter linked |
+| PROVE128.PRG | prove | TAP harness linked with the same interpreter |
 
 Use the usual Perl128 prompt:
 
@@ -21,7 +21,7 @@ Use the usual Perl128 prompt:
 
 The last command reports the returned utility status. No PRG filename
 needs to be typed in the shell. Alternatively, at BASIC, load
-PERLDOC.PRG or PROVE.PRG from the disk using LOAD with secondary
+PERLDOC128.PRG or PROVE128.PRG from the disk using LOAD with secondary
 address 1, then RUN. At the utility prompt, type the arguments, with
 or without the utility's name. Both standalone programs accept
 screen 40, screen 80, device 8 through device 11, status, help and quit.
@@ -103,13 +103,15 @@ Explicitly name the tests you want to run.
 
 All PRGs start at bank 0 $1C01 with the BASIC bootstrap SYS 7181
 ($1C0D). The startup adds a JMP and a six-byte signature at $1C10:
-ASCII P128, ABI byte 2, kind byte (0 interpreter, 1 perldoc, 2 prove).
+ASCII P128, ABI byte 3, kind byte (0 interpreter, 1 perldoc, 2 prove).
 
 | Region (bank 0) | Use |
 |---|---|
 | $1300-$15FF | Reserved controller region (768 bytes); assembled controller uses only a portion |
 | $1600-$16AD | 174-byte mailbox: magic, state, active bit, baseline hardware SP, program kind, install/source devices, screen, status, REU preference and 161-byte raw command |
 | $1C01 onward | The currently loaded PRG; shared application image area |
+
+As of 0.03, the controller requests PERLDOC128.PRG and PROVE128.PRG by their exact canonical PETSCII filenames (14 and 12 characters, respectively), rather than the 0.02 filenames. These lengths fit the Commodore DOS 16-character filename limit. The startup signature is now version 3 to reject accidental mixed-version installations; the mailbox layout and commands are unchanged. Install the complete matching 0.03 suite, not renamed 0.02 binaries. No legacy-filename fallback is provided.
 
 The controller runs outside the overwritten program region. On dispatch,
 Perl128 copies the tiny linked controller to $1300, retains the original
@@ -125,7 +127,7 @@ PERL128.PRG, re-enters its startup, restores the selected display and
 source device and reports the returned status. On subsequent dispatches
 the controller resets to the original BASIC hardware SP instead of growing
 the call stack. On quit, the restored interpreter returns through the
-controller to BASIC. Missing or wrong-kind utilities report 255 and attempt
+controller to BASIC. Missing, wrong-kind or wrong-ABI utilities report 255 and attempt
 to reload Perl128. If reloading Perl128 fails, the controller goes back to
 BASIC. The fixed signature catches mistakes in suite versions/kinds, not
 arbitrary malformed or malicious PRG load addresses; use trusted media.

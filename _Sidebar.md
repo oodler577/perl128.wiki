@@ -1,4 +1,4 @@
-# Perl128 0.02
+# Perl128 0.03
 
 - [Home](Home)
 - [Getting started](Getting-Started)
@@ -13,9 +13,10 @@
 - [Native perldoc, prove and chainloader](Native-Perldoc-and-Prove)
 - [Windows 10 stock VICE setup](Windows-10-Stock-VICE)
 - [Historical native tools proposal](Native-Perldoc-and-Prove-Plan)
+- [Release 0.03 notes](Release-0.03)
 - [Release 0.02 notes](Release-0.02)
 - [Release 0.01 notes](Release-0.01)
 - [License](License)
 - [Changes](Changes)
 
-[Downloads](https://github.com/oodler577/perl128/releases/tag/v0.02) · [Code](https://github.com/oodler577/perl128)
+[Downloads](https://github.com/oodler577/perl128/releases/tag/v0.03) · [Code](https://github.com/oodler577/perl128)

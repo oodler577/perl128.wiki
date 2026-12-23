@@ -1,6 +1,6 @@
 # Limitations and roadmap
 
-## Scope of 0.02
+## Scope of 0.03
 
 Perl128 is an experimental release implementing a bounded Perl 5 subset with a real C128-native interpreter. It is not a complete upstream Perl port, not a bytecode VM, not a new Perl-like language, and not a network client or PETSGI project.
 

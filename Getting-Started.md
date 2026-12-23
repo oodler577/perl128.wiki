@@ -1,17 +1,19 @@
-# Getting started with Perl128 0.02
+# Getting started with Perl128 0.03
 
 ## Choose an artifact
 
-From the [release](https://github.com/oodler577/perl128/releases/tag/v0.02):
+From the [release](https://github.com/oodler577/perl128/releases/tag/v0.03):
 
 | File | Use |
 |---|---|
-| `PERLDOC.PRG` and `PROVE.PRG` | Standalone native utilities, also called from Perl128 |
+| `PERLDOC128.PRG` and `PROVE128.PRG` | Standalone native utilities, also called from Perl128 |
 | `PERL128.PRG` | Copy to an IEC peripheral as a native C128 PRG |
 | `perl128.d71` | 1571 demonstration disk, including all three PRGs, POD manuals and ASCII SEQ demos/tests |
 | `perl128.d81` | 1581 demonstration disk with the same contents |
-| `perl128-0.02.zip` | All binaries, source, test and build scripts, documentation, licenses and checksums |
+| `perl128-0.03.zip` | All binaries, source, test and build scripts, documentation, licenses and checksums |
 | `SHA256SUMS` | Check release download integrity |
+
+**Upgrading from 0.02:** install all three 0.03 executables (or use the new disk image). Merely renaming the old utilities is not sufficient; the new chainloader also requires the 0.03 startup signature. The ordinary `perldoc` and `prove` commands are unchanged.
 
 Use a stock C128/128D in **native 128 mode** (not C64 mode or CP/M). Reset before running, close/backup any important BASIC or REU data, and use appropriate video output for the selected screen. Do not press RESTORE during the Z80 handoff.
 
@@ -27,7 +29,7 @@ Use a stock C128/128D in **native 128 mode** (not C64 mode or CP/M). Reset befor
 
    ```text
    Bank 1 workspace
-   Perl128 0.02
+   Perl128 0.03
    Type help for commands.
    perl128> perl demo.pl Brett
    Hello, Brett!

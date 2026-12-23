@@ -1,5 +1,15 @@
 # Changes
 
+## 0.03 — canonical native utility filenames
+
+- Rename PERLDOC.PRG to PERLDOC128.PRG and PROVE.PRG to PROVE128.PRG.
+- Update the native chainloader's PETSCII filenames, derived name lengths
+  and startup ABI version (3); reject mixed-version binaries and legacy-only
+  filenames cleanly. PERL128.PRG and the in-shell commands are unchanged.
+- Rebuild both suite disk formats and the release ZIP; test exact filenames,
+  binary extraction, standalone and chainloaded usage, and error recovery.
+- No changes to the Perl language, POD or TAP subset.
+
 ## 0.02 — native Perl tools and chainloader
 
 - Separate PERLDOC.PRG and PROVE.PRG, standalone or actually chainloaded

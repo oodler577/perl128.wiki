@@ -1,6 +1,6 @@
 # Interpreter internals
 
-Perl128 0.02 is a direct, two-pass **source interpreter**. Its own implementation is compiled from C and assembly into native machine code. The input Perl program remains ASCII bytes in a bounded buffer throughout the invocation.
+Perl128 0.03 is a direct, two-pass **source interpreter**. Its own implementation is compiled from C and assembly into native machine code. The input Perl program remains ASCII bytes in a bounded buffer throughout the invocation.
 
 ## Code organization
 

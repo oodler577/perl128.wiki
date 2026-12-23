@@ -5,7 +5,7 @@
    version at the time of this guide; 3.7 is also available on the older
    Windows downloads page). Extract the complete ZIP into a folder, for
    example C:\VICE. Do not move the executable away from its ROM/data files.
-2. From the [Perl128 release](https://github.com/oodler577/perl128/releases/tag/v0.02),
+2. From the [Perl128 release](https://github.com/oodler577/perl128/releases/tag/v0.03),
    download perl128.d71 (1571) or perl128.d81 (1581). The disk has all three
    PRGs, ASCII SEQ source, POD manuals and TAP fixtures.
 3. Open x128.exe (search inside the extracted VICE folder if necessary).
@@ -41,8 +41,8 @@ screen 40
 ~~~
 
 Return attention to the VIC window. Type quit to go back to BASIC.
-For standalone use, LOAD"PERLDOC.PRG",8,1 then RUN, or
-LOAD"PROVE.PRG",8,1 then RUN. Enter -f print or basic.t respectively.
+For standalone use, LOAD"PERLDOC128.PRG",8,1 then RUN, or
+LOAD"PROVE128.PRG",8,1 then RUN. Enter -f print or basic.t respectively.
 Type quit when done.
 
 PowerShell alternative: adjust the executable and disk paths to your

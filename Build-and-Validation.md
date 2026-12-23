@@ -1,4 +1,4 @@
-# Build, testing and validation — 0.02
+# Build, testing and validation — 0.03
 
 ## Reproduce a binary
 
@@ -7,23 +7,23 @@ On a Unix-like development host install GNU make and cc65 (cl65, ca65, ld65). On
 ```sh
 git clone https://github.com/oodler577/perl128.git
 cd perl128
-git checkout v0.02
+git checkout v0.03
 make
 make disk
-sha256sum -c release/0.02.sha256
+sha256sum -c release/0.03.sha256
 ```
 
 `make disk` builds/uses the PRG then writes all three PRGs, POD guides, the ASCII example and TAP fixtures to D71 and D81 images using c1541. The test scripts create temporary test images separately. The release job uses the same Ubuntu 24.04 toolchain and refuses to publish if its PRG/disk hashes do not match the tested snapshot.
 
 | Artifact | Bytes |
 |---|---:|
-| `build/PERL128.PRG` | 20,140 |
-| `build/PERLDOC.PRG` | 6,096 |
-| `build/PROVE.PRG` | 20,362 |
+| `build/PERL128.PRG` | 20,146 |
+| `build/PERLDOC128.PRG` | 6,096 |
+| `build/PROVE128.PRG` | 20,362 |
 | `build/perl128.d71` | 349,696 |
 | `build/perl128.d81` | 819,200 |
 
-[Expected exact hashes](https://github.com/oodler577/perl128/blob/main/release/0.02.sha256) are generated from the tested snapshot and verified by a clean recompile and repeat disk build. Different toolchain/library versions or linker layouts can change the hash. The package ZIP is a convenience distribution; GitHub provides source archives for the tagged commit.
+[Expected exact hashes](https://github.com/oodler577/perl128/blob/main/release/0.03.sha256) are generated from the tested snapshot and verified by a clean recompile and repeat disk build. Different toolchain/library versions or linker layouts can change the hash. The package ZIP is a convenience distribution; GitHub provides source archives for the tagged commit.
 
 ## Run stock VICE integration tests
 
@@ -40,7 +40,7 @@ make test-tools
 
 `make test-shell` separately boots the real `PERL128.PRG` on a demonstration D71 and sends actual command input via the stock VICE local monitor. It reads the screen editor mode byte at `$D7` (00 for 40, 80 for 80) and inspects the actual VIC and VDC screen RAM for the greeting and total. The monitor listens only on loopback, and is a test instrument, not a runtime requirement.
 
-The production tool tests boot real PRG images with true-drive 1571 and
+The release-name test extracts the three PRGs from both disk images, checks their canonical names and absence of the old utility filenames, compares every extracted byte with the production binary, and validates all startup signatures and program kinds. The production tool tests boot real PRG images with true-drive 1571 and
 1581 emulation, type real keyboard commands, read the native display RAM
 and inspect the low-memory mailbox. They verify the status, mode and
 actual prompt after each chain round trip or standalone command. There is
@@ -49,7 +49,7 @@ test automation. Test sources are ordinary ASCII files.
 
 ## Recorded evidence
 
-Release preparation, version 0.02:
+Release preparation, version 0.03:
 
 | Environment | Observed result |
 |---|---|
@@ -66,20 +66,22 @@ Release preparation, version 0.02:
 | Positive TAP (plan first and last, version/comment lines, unnumbered/numbered), multiple files | PASS |
 | False assertion, short/extra count, numbering, bailout, duplicate and absent plans, trailing plan, unsupported directives, excessive plan, syntax or runtime exit, missing file | Rejected; status 1 |
 | Source device 9 while PRGs on 8, and suite boot from 9 | PASS |
+| Canonical names and ABI 3 in both D71/D81 images | PASS; extracted PRGs byte-identical |
+| Old utility filenames alone, wrong ABI under canonical name | Rejected; status 255, interpreter reloaded |
 | Missing utility, wrong-kind utility, interpreter missing after utility | PASS; recover interpreter or return BASIC |
 | 256 KiB REU in 80 columns, chain resets to bank 1 | PASS (emulator only) |
 | Real C128/C1764/REU Grande/Meatloaf/physical 1571 and 1581 | NOT TESTED |
 
 Host Perl reference: v5.38.2. A comparison counts a specific supported command, comparing output + status. 17 comparisons per configuration = 34 observations of the same 17 case shapes across two configurations. The remaining seven commands per run check native-specific failures or shell memory/display controls. These numbers are not a count of distinct Perl features or a language-wide compliance figure.
 
-[Native transcript without REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-no-reu.txt) · [Native transcript with REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-256k-reu.txt) · [Production screen smoke-test evidence](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-shell.txt) · [Production chain and standalone evidence](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-tools.txt) · [Recovery and drive tests](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-tools-errors.txt) · [Desktop prove reference](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.02-host-prove.txt).
+[Native transcript without REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-no-reu.txt) · [Native transcript with REU](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-256k-reu.txt) · [Production screen smoke-test evidence](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-shell.txt) · [Production chain and standalone evidence](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-tools.txt) · [Recovery and drive tests](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-tools-errors.txt) · [Desktop prove reference](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-host-prove.txt) · [Canonical release filename checks](https://github.com/oodler577/perl128/blob/main/docs/evidence/0.03-names.txt).
 
 Desktop prove passed all three positive fixtures (5 assertions).
 The chain tests intentionally invoke failing fixtures one at a time and
 assert the nonzero mailbox status rather than only matching a printed
 summary. Test coverage is finite; it is not a general upstream Perl or
-TAP compliance claim. The earlier 0.01 transcripts remain in this repo
-and the v0.01 release is unchanged.
+TAP compliance claim. The earlier 0.01 and 0.02 transcripts remain in this repo
+and those releases are unchanged.
 
 ### What the suite checks
 

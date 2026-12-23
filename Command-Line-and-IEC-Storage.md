@@ -18,7 +18,7 @@ perl128> perl -w demo.pl Brett
 Hello, Brett!
 Total = 55
 perl128> perl -v
-Perl128 0.02
+Perl128 0.03
 Perl 5 subset for Commodore 128
 ```
 
@@ -67,8 +67,8 @@ The command line is at most 160 ASCII characters and 15 words total, including `
 | `device 8` through `device 11` | Choose default IEC device for subsequent filenames |
 | `memory bank1` | Default stock C128 bank-1 scalar workspace |
 | `memory reu` | Request REU workspace; first 12 KiB plus destructive driver size probe; fallback if unavailable |
-| `perldoc [arguments]` | Chainload PERLDOC.PRG and return status |
-| `prove [arguments]` | Chainload PROVE.PRG and return status |
+| `perldoc [arguments]` | Chainload PERLDOC128.PRG and return status |
+| `prove [arguments]` | Chainload PROVE128.PRG and return status |
 | `status` | Print previous command's result byte |
 | `quit` | Leave the interpreter and uninstall extended-memory driver |
 
@@ -111,7 +111,7 @@ The disk reader:
 4. Closes the file, opens logical/secondary channel 15 for the DOS status, and checks the first two digits. A nonzero DOS status is displayed (e.g. `IEC DOS: 62` for file not found).
 5. Converts CR and CRLF to LF, accepts ASCII tab, LF and printable bytes from `$20` through `$7E`, rejects other bytes, and appends a NUL terminator.
 
-Do not treat a colon as a Commodore DOS partition/drive prefix; Perl128 interprets its recognized prefixes as IEC device numbers. Path/URL support, arbitrary DOS command injection, directory navigation, PRG source streams, and general file read/write from Perl are outside 0.02.
+Do not treat a colon as a Commodore DOS partition/drive prefix; Perl128 interprets its recognized prefixes as IEC device numbers. Path/URL support, arbitrary DOS command injection, directory navigation, PRG source streams, and general file read/write from Perl are outside 0.03.
 
 ### PETSCII versus ASCII
 

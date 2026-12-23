@@ -1,4 +1,4 @@
-# Perl 5 language subset — 0.02
+# Perl 5 language subset — 0.03
 
 ## Compatibility contract
 
@@ -194,7 +194,7 @@ For exact command-line syntax see [command line and storage](Command-Line-and-IE
 
 ## Features not implemented
 
-| Area | Not in 0.02 |
+| Area | Not in 0.03 |
 |---|---|
 | Collections | General arrays, hashes, lists, slices, references |
 | Functions | User-defined subroutines, prototypes, signatures, recursion, arbitrary builtins |
@@ -209,7 +209,7 @@ For exact command-line syntax see [command line and storage](Command-Line-and-IE
 
 ## Explicit capacity limits
 
-| Resource | 0.02 limit |
+| Resource | 0.03 limit |
 |---|---:|
 | Raw disk source bytes before newline normalization | 8,191 |
 | Source buffer including terminator | 8,192 |
